@@ -1,6 +1,6 @@
 # Repeat Booking Discovery Engine
 
-A discovery workflow that analyses public Google Play reviews of the Urban Company app to understand why customers do or do not book again within 90 days.
+A discovery workflow that analyses public Google Play reviews and public complaint titles to understand why customers do or do not book again within 90 days.
 
 Live: https://jaytech3.github.io/repeat-booking-engine/
 
