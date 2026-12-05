@@ -60,7 +60,7 @@ ul.lim{margin:0;padding-left:20px}ul.lim li{margin-bottom:6px}
 <header style="display:flex;flex-direction:column;gap:10px">
   <span class="eyebrow">Discovery engine</span>
   <h1>Why Urban Company customers do or do not book again</h1>
-  <p class="lead">Public Play Store reviews, coded by AI against a fixed schema, cross-checked with transparent rules, corrected for negativity bias, and turned into opportunity areas you can question.</p>
+  <p class="lead">Public Play Store reviews and Reddit threads, coded by AI against a fixed schema, cross-checked with transparent rules, corrected for negativity bias, and turned into opportunity areas you can question.</p>
   <div class="tiles" id="tiles"></div>
 </header>
 
@@ -104,6 +104,14 @@ ul.lim{margin:0;padding-left:20px}ul.lim li{margin-bottom:6px}
   <div class="wrap"><table id="cat"><thead><tr><th>Category</th><th>Reviews</th><th style="width:40%">Stopping</th></tr></thead><tbody></tbody></table></div>
 </section>
 </div>
+
+<section class="card" aria-labelledby="h-rd">
+  <h2 id="h-rd">What Reddit adds</h2>
+  <p class="mute small">Three public Reddit threads (Nov to Dec 2026), every post and comment coded with the same AI schema. Small and not representative, so kept out of the shares above. It shows what app reviews do not: how people talk to each other after a bad visit.</p>
+  <div class="tiles" id="rdTiles"></div>
+  <div class="wrap"><table id="rdTh"><thead><tr><th>Theme</th><th>Comments</th><th>Share of relevant</th></tr></thead><tbody></tbody></table></div>
+  <p class="small"><b>Read it yourself</b></p><div id="rdList"></div>
+</section>
 
 <section class="card" aria-labelledby="h-check">
   <h2 id="h-check">Checking the engine</h2>
@@ -197,6 +205,18 @@ async function ask(){
   $("askBtn").disabled=false;
 }
 $("askBtn").onclick=ask;
+
+function renderReddit(R){
+  const rel=R.filter(r=>r.a.s==="core"&&(r.a.t.length||r.a.c!=="Unclear"||r.a.in!=="unclear"));
+  const th={};rel.forEach(r=>r.a.t.forEach(t=>th[t]=(th[t]||0)+1));
+  const diy=R.filter(r=>/myself|do it yourself|khud|on my own|by myself|i do it/i.test(r.t)).length;
+  const tiles=[[R.length,"posts and comments"],[rel.length,"about core services"],[rel.filter(r=>r.a.t.includes("Professional skill or quality")).length,"about skill or damage"],[diy,"say they will do it themselves"]];
+  $("rdTiles").innerHTML=tiles.map(t=>'<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join('');
+  $("rdTh").querySelector("tbody").innerHTML=Object.keys(th).sort((a,b)=>th[b]-th[a]).map(k=>'<tr><td>'+esc(k)+'</td><td class="n">'+th[k]+'</td><td class="n">'+pct(th[k]/rel.length)+'</td></tr>').join('');
+  const pick=R.filter(r=>r.a.in==="stopping"||r.kind==="post"||r.a.t.includes("Support and refunds")).slice(0,12);
+  $("rdList").innerHTML=pick.map(r=>'<div class="rev"><span class="small mute">r/'+esc(r.sub)+' · '+esc(r.d)+' · <a href="'+esc(r.link)+'" target="_blank" rel="noopener">open on Reddit</a></span><div>'+esc(r.t)+(r.t.length>=590?"…":"")+'</div><span class="tag">'+esc(r.a.c)+'</span>'+r.a.t.map(t=>'<span class="tag th">'+esc(t)+'</span>').join('')+'<span class="tag '+(r.a.in==="stopping"?"stop":r.a.in==="continuing"?"ok":"")+'">'+esc(r.a.in)+'</span></div>').join('');
+}
+fetch("reddit.json?v=20261205b").then(r=>r.json()).then(renderReddit).catch(()=>{$("rdTiles").innerHTML='<div class="tile">Could not load Reddit data.</div>';});
 fetch("data.json?v=20261205").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
 </script>
 </body>
