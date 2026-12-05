@@ -43,4 +43,6 @@ const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync("data.json", "[\n" + all.map((r) => JSON.stringify(r)).join(",\n") + "\n]");
 fs.writeFileSync("REPORT.md", `# Weekly report, ${today}\n\n- New detailed reviews this run: ${add.length}\n- Core-service reviews coded in total: ${core.length}\n- Share saying they are stopping: ${(100 * stop / core.length).toFixed(1)}%\n\nTop themes:\n${top.map(([t, n]) => `- ${t}: ${n}`).join("\n")}\n`);
+const idx = fs.readFileSync("index.html", "utf8").replace(/data\.json\?v=\d+/, "data.json?v=" + today.replace(/-/g, ""));
+fs.writeFileSync("index.html", idx);
 console.log("added", add.length);
