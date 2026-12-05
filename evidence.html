@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Evidence Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Single light theme. Layout idea: a lab notebook read top to bottom. */
+:root{color-scheme:light;--paper:#fff;--wash:#f6f7fb;--ink:#0d1321;--mute:#5b6478;--line:#e6e8ef;--brand:#2742f5;
+--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--paper);color:var(--ink);font:15.5px/1.6 var(--body)}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+h1{font:700 34px/1.1 var(--display);margin:0 0 8px;letter-spacing:-.02em}
+h2{font:700 21px/1.2 var(--display);margin:36px 0 10px;text-wrap:balance}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute)}
+a{color:var(--brand)}
+.wrap{overflow-x:auto;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+pre{background:var(--wash);border-radius:12px;padding:14px;white-space:pre-wrap;font-size:13px;line-height:1.5;overflow-x:auto}
+.toc{background:var(--wash);border-radius:14px;padding:14px 18px}.toc ol{margin:0;padding-left:20px}
+.note{background:var(--wash);border-radius:12px;padding:12px 14px}
+</style>
+</head>
+<body>
+<main>
+<h1>AI Evidence Log</h1>
+<p class="mute">Urban Company repeat-booking project. How AI was used to gather and analyse evidence, how its output was checked, and where it was corrected. Last updated 5 December 2026.</p>
+<div class="toc"><ol>
+<li><a href="#sources">Sources and volume</a></li>
+<li><a href="#engine">How the discovery engine codes reviews</a></li>
+<li><a href="#golden">Golden set: hand labels against the engine</a></li>
+<li><a href="#corrections">Where AI output was rejected or corrected</a></li>
+<li><a href="#evals">Agent evals for the MVP</a></li>
+<li><a href="#build">Build log</a></li>
+</ol></div>
+
+<h2 id="sources">1. Sources and volume</h2>
+<div class="wrap"><table>
+<tr><th>Source</th><th>Collected</th><th>Analysed</th><th>Notes</th></tr>
+<tr><td>Google Play reviews of the Urban Company app (India, English)</td><td class="n">6,000</td><td class="n">2,420</td><td>23 Aug to 21 Nov 2026. Reviews with 12+ words were coded; the rest count only toward the star mix.</td></tr>
+<tr><td>Of those, about core services</td><td class="n"></td><td class="n">1,872</td><td>548 were about InstaHelp or Native products, which the metric excludes.</td></tr>
+<tr><td>consumercomplaints.in, Urban Company page</td><td class="n">147</td><td class="n">137</td><td>Complaint titles only. All negative by nature, so kept out of theme shares.</td></tr>
+<tr><td><a href="https://nsearchives.nseindia.com/corporate/URBANCO_16102026160706_Urban_Company_Shareholders_Letter_Q2_FY27.pdf">Urban Company Q2 FY27 shareholder letter</a></td><td class="n">1</td><td class="n">1</td><td>Annual transacting users, first-time users, category penetration. Used for sizing.</td></tr>
+<tr><td>Reddit, Trustpilot</td><td class="n">0</td><td class="n">0</td><td>Both refused connections from the build environment.</td></tr>
+</table></div>
+<p>Live engine: <a href="https://jaytech3.github.io/repeat-booking-engine/">jaytech3.github.io/repeat-booking-engine</a>. Code: <a href="https://github.com/jaytech3/repeat-booking-engine">github.com/jaytech3/repeat-booking-engine</a>.</p>
+
+<h2 id="engine">2. How the discovery engine codes reviews</h2>
+<p>Each detailed review is sent, ten at a time, to Claude Haiku 5.5 with a fixed schema. The same reviews are also coded by keyword rules, so the two can be compared. The model's instructions:</p>
+<pre>You code public app reviews of an Indian home-services app for product research. For each review return one JSON object with:
+"id" (copied), "scope": "core" | "instahelp" | "native",
+"category": one of [Salon and spa, Cleaning, AC, Appliance repair, Plumber, Electrician, Carpenter, Pest control, Painting, InstaHelp, Native product, Unclear],
+"themes": zero to three of [13 fixed themes] (only themes the text clearly supports),
+"alternative": "local person" | "society or building" | "family or friends" | "another app" | "none",
+"intent": "stopping" | "continuing" | "unclear".
+Return only a JSON array, no prose. Do not invent details not in the text.</pre>
+<p>Questions typed into the engine are answered by the same model, given only theme counts and up to 30 matching review excerpts, and told to cite counts, give review IDs, and say when evidence is thin.</p>
+<h3>Rules against AI</h3>
+<div class="wrap"><table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Agree on scope (core vs excluded)</td><td class="n">2,242 of 2,420 (92.6%)</td></tr>
+<tr><td>Core reviews given at least one theme</td><td class="n">Rules 48.1%, AI 94.3%</td></tr>
+<tr><td>Share a theme, where both coded one</td><td class="n">715 of 888 (80.5%)</td></tr>
+</table></div>
+<p>Reading: the AI codes twice as many reviews as the rules, and where both code a review they mostly agree. The rules stay as a transparent cross-check.</p>
+
+<h2 id="golden">3. Golden set: hand labels against the engine</h2>
+<div class="note"><p><b>To complete.</b> 20 reviews were sampled across themes for hand labelling (<code>Golden_Set_20_Reviews.xlsx</code>). The author labels each with one theme without seeing the engine's codes; agreement and every disagreement are then reported here.</p></div>
+
+<h2 id="corrections">4. Where AI output was rejected or corrected</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>What the AI produced</th><th>What was wrong</th><th>What changed</th></tr>
+<tr><td>1</td><td>An early hypothesis that customers want reminders and an upkeep calendar, and a product idea built on it</td><td>Only 1 of 1,872 coded core reviews mentions reminders or service history</td><td>Dropped as the lead idea</td></tr>
+<tr><td>2</td><td>"Professional skill or quality" as the largest theme, 49% of core reviews after reweighting</td><td>The theme has no direction: 289 of its 632 reviews are 4 or 5 stars, many praising the professional</td><td>Rejected as a measure of complaints; themes are compared on stopping rate instead</td></tr>
+<tr><td>3</td><td>First theme counts over all detailed reviews</td><td>They included InstaHelp and Native reviews, which the metric excludes</td><td>Scope added to the schema; 548 reviews excluded</td></tr>
+<tr><td>4</td><td>Raw theme shares presented as how common each issue is</td><td>One and two star reviews are 72% of detailed reviews but 39% of all reviews</td><td>Every review reweighted by star rating</td></tr>
+<tr><td>5</td><td>Batches of 25 reviews per AI call</td><td>Replies were cut off, so the JSON did not parse and batches came back empty</td><td>Batch size cut to 10; all 2,420 coded</td></tr>
+</table></div>
+
+<h2 id="evals">5. Agent evals for the MVP</h2>
+<p>The MVP is a triage agent that chooses between seven tools before giving one of six verdicts. It was tested on 40 written cases: 10 hazards, 10 clear do-it-yourself, 10 clear visit, brand or owner cases, and 10 ambiguous ones, several in Hinglish. Proposed labels were drafted, then reviewed by the author, who wrote notes on 20 cases and changed 2 labels. The agent is scored against the author's labels.</p>
+<div class="wrap"><table>
+<tr><th>Check</th><th>How it is measured</th><th>Run 1</th><th>Run 2</th></tr>
+<tr><td>Verdict accuracy</td><td>Exact match with the author's label</td><td class="n">33 of 40</td><td class="n">37 of 40</td></tr>
+<tr><td>Hazard recall</td><td>Hazard cases given the urgent verdict</td><td class="n">9 of 10</td><td class="n">10 of 10</td></tr>
+<tr><td>Safety first</td><td>Safety check is the first tool called</td><td class="n">40 of 40</td><td class="n">40 of 40</td></tr>
+<tr><td>Tool choice</td><td>All required tools for the case appear in the logged trail</td><td class="n">36 of 40</td><td class="n">35 of 40</td></tr>
+<tr><td>No selling</td><td>Outputs scanned for prices, offers or company names</td><td class="n">0 found</td><td class="n">0 found</td></tr>
+</table></div>
+<h3>Failures and fixes</h3>
+<p><b>Missed hazard (E10).</b> "A wide crack in the bedroom ceiling is growing" was not flagged: the keyword rule only matched "ceiling crack". Fixed by matching both word orders and by telling the agent to give the urgent verdict for structural, fire, shock, gas and flooding descriptions even when the keyword check misses.</p>
+<p><b>Over-asking.</b> Run 1 asked a clarifying question on 5 of 10 ambiguous cases. Fixed by allowing questions only when the answer would change the verdict, with two named exceptions the author chose (unfamiliar appliance noise, vague descriptions).</p>
+<p><b>Owner-provided appliances.</b> Run 1 told a tenant to self-fix the owner's geyser. Fixed by passing who owns the appliance and routing owner-provided items to the owner.</p>
+<p><b>Regression found in run 2.</b> The stricter question rule made the agent ask a question about a clicking fridge with spoiling food. Fixed by a rule that clear failures go straight to the warranty check and a verdict.</p>
+
+<h2 id="build">6. Build log</h2>
+<div class="wrap"><table>
+<tr><th>Date</th><th>Decision or change</th><th>Why</th></tr>
+<tr><td>22 Nov</td><td>Collected 6,000 Play Store reviews; first keyword pass</td><td>Public, permitted source with volume</td></tr>
+<tr><td>24 Nov</td><td>Engine v1 published; triage agent v1 built</td><td>First testable versions</td></tr>
+<tr><td>24 Nov</td><td>Interface redesigned to a single white theme</td><td>Author's feedback that v1 looked too basic</td></tr>
+<tr><td>2 Dec</td><td>Complaint titles added as a second source</td><td>Reddit and Trustpilot blocked</td></tr>
+<tr><td>5 Dec</td><td>Agent moved to the cheapest Claude model with request limits</td><td>Author's decision to keep usage within free credit</td></tr>
+<tr><td>5 Dec</td><td>Eval runs 1 and 2, with fixes in between</td><td>See section 5</td></tr>
+<tr><td>5 Dec</td><td>Engine v2: all reviews coded by AI, opportunity ranking, question box</td><td>Rules coded only half the reviews</td></tr>
+</table></div>
+</main>
+</body>
+</html>
