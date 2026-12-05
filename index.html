@@ -4,110 +4,200 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repeat Booking Discovery Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--mute:#6b6a65;--line:#e2e0d8;--acc:#1f4e79;--acc2:#b4541a;--ok:#2f6b3a}
-@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#201f1c;--ink:#ecebe6;--mute:#a09e96;--line:#34322d;--acc:#8ab4e0;--acc2:#e39a63;--ok:#8fc79a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-main{max-width:1040px;margin:0 auto;padding:28px 18px 60px}
-h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}p{margin:0 0 10px}.mute{color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;font-size:22px}
-ol.steps{margin:0;padding-left:20px}ol.steps li{margin-bottom:6px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{height:9px;border-radius:5px;background:var(--acc);min-width:2px}.bar.r{background:var(--acc2);margin-top:3px}
-tr.pick{cursor:pointer}tr.pick:hover td{background:rgba(127,127,127,.08)}
-.legend span{display:inline-block;margin-right:14px;font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}select,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
-button{background:var(--acc);color:#fff;border-color:var(--acc);cursor:pointer}@media (prefers-color-scheme:dark){button{color:#111}}
-textarea{width:100%;min-height:84px}
-.rev{border-top:1px solid var(--line);padding:10px 0}.rev:first-child{border-top:0}.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 8px;margin:4px 4px 0 0;color:var(--mute)}
-.tag.th{color:var(--acc);border-color:var(--acc)}.tag.x{color:var(--acc2);border-color:var(--acc2)}
+/* Single light theme by choice. Layout idea: a research console read top to bottom: how it runs, ask it, then the evidence. */
+:root{
+  color-scheme:light;
+  --paper:#ffffff;--wash:#f6f7fb;--ink:#0d1321;--mute:#5b6478;--line:#e6e8ef;--brand:#2742f5;--brand-soft:#eef1ff;
+  --stop:#b3202c;--stop-soft:#fdecee;--ok:#0f7a52;--ok-soft:#e8f6ef;--amber:#a85a00;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--paper);color:var(--ink);font:15.5px/1.55 var(--body)}
+main{max-width:1060px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:20px}
+h1{font:800 clamp(28px,4.6vw,44px)/1.05 var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font:600 20px/1.2 var(--display);margin:0;text-wrap:balance}
+p{margin:0}.mute{color:var(--mute)}.small{font-size:13.5px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--brand)}
+.lead{font-size:17px;color:var(--mute);max-width:70ch}
+.card{border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0;background:var(--paper)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--wash);border-radius:14px;padding:12px 14px}.tile b{display:block;font:800 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;counter-reset:s}
+@media (max-width:860px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow div{background:var(--wash);border-radius:14px;padding:12px;font-size:13.5px;position:relative}
+.flow div b{display:block;font-size:14.5px;margin-bottom:4px}
+.flow div::before{counter-increment:s;content:counter(s);position:absolute;top:10px;right:12px;font:800 18px var(--display);color:#c9cedb}
+.flow .ai{background:var(--brand-soft)}
+button,select,textarea,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 14px}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.go{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:999px;font-size:14px}
+.chips button:hover{border-color:var(--brand);color:var(--brand)}
+textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius:14px;padding:12px;resize:vertical;background:var(--wash)}
+.answer{background:var(--wash);border-radius:14px;padding:14px;white-space:pre-wrap}
 .wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick{cursor:pointer}tr.pick:hover td{background:var(--wash)}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;min-width:80px}.meter i{display:block;height:100%;background:var(--brand)}
+.meter.stop i{background:var(--stop)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}.filters select{border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--paper)}
+.rev{border-top:1px solid var(--line);padding:12px 0}.rev:first-child{border-top:0}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 9px;margin:6px 6px 0 0;background:var(--wash);color:var(--mute)}
+.tag.th{background:var(--brand-soft);color:var(--brand)}.tag.stop{background:var(--stop-soft);color:var(--stop)}.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+ul.lim{margin:0;padding-left:20px}ul.lim li{margin-bottom:6px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>Repeat Booking Discovery Engine</h1>
-<p class="mute">Why do Urban Company customers book again within 90 days, or not? Built on public Google Play reviews of the Urban Company app and public complaint titles from consumercomplaints.in.</p>
-<div class="stats" id="stats"></div>
+<header style="display:flex;flex-direction:column;gap:10px">
+  <span class="eyebrow">Discovery engine</span>
+  <h1>Why Urban Company customers do or do not book again</h1>
+  <p class="lead">Public Play Store reviews, coded by AI against a fixed schema, cross-checked with transparent rules, corrected for negativity bias, and turned into opportunity areas you can question.</p>
+  <div class="tiles" id="tiles"></div>
+</header>
 
-<div class="card">
-<h2>How it works</h2>
-<ol class="steps">
-<li><b>Collect.</b> The newest public Play Store reviews of the Urban Company app (India, English), plus public complaint titles from a consumer complaints site.</li>
-<li><b>Keep the detailed ones.</b> Reviews under 12 words carry no reason, so they are counted for the star mix but not coded.</li>
-<li><b>Remove what the metric excludes.</b> Reviews about InstaHelp and Native hardware are tagged and dropped, because the 90-day repeat metric covers core services only.</li>
-<li><b>Tag service category and theme.</b> Each review can carry several themes. Rules are transparent and listed in the page source.</li>
-<li><b>Correct for negativity bias.</b> Unhappy customers write long reviews far more often. Each detailed review is reweighted so the star mix matches the star mix of all collected reviews.</li>
-<li><b>Compare.</b> Raw share shows what is loudest. Reweighted share shows what is likely common.</li>
-</ol>
+<section class="card" aria-labelledby="h-flow">
+  <h2 id="h-flow">How the workflow runs</h2>
+  <div class="flow">
+    <div><b>Collect</b>Newest public Play Store reviews, India, English. Refreshed by a scheduled job.</div>
+    <div><b>Filter</b>Keep reviews with 12+ words; the rest only count toward the star mix.</div>
+    <div class="ai"><b>Code with AI</b>Claude Haiku tags scope, category, themes, the alternative used, and whether the reviewer is stopping.</div>
+    <div><b>Cross-check</b>Keyword rules code the same reviews; disagreements are counted and shown below.</div>
+    <div><b>Reweight</b>Each review is weighted so the star mix matches all reviews, not just the long angry ones.</div>
+    <div class="ai"><b>Compare and ask</b>Opportunity areas ranked; questions answered only from this evidence.</div>
+  </div>
+  <p class="small mute" id="runinfo"></p>
+</section>
+
+<section class="card" aria-labelledby="h-ask">
+  <h2 id="h-ask">Ask the engine</h2>
+  <p class="mute small">Answers come only from the coded reviews on this page, with counts and review IDs. It says when the evidence is thin.</p>
+  <div class="chips" id="asks"></div>
+  <textarea id="q" aria-label="Your question" placeholder="Example: why do repair customers stop using the app?"></textarea>
+  <div><button class="go" id="askBtn" type="button">Ask</button> <span class="small mute" id="askStatus"></span></div>
+  <div class="answer" id="answer" hidden></div>
+</section>
+
+<section class="card" aria-labelledby="h-opp">
+  <h2 id="h-opp">Where repeat bookings are lost</h2>
+  <p class="mute small">Core services only. <b>Share</b> is the reweighted share of core reviews with the theme. <b>Stopping</b> is the share of those reviews whose author says they will stop using the app. <b>Opportunity</b> is share times stopping, a rough guide to how much repeat that theme puts at risk. Select a row to read the reviews.</p>
+  <div class="wrap"><table id="opp"><thead><tr><th>Theme</th><th>Reviews</th><th>Share</th><th>Stopping</th><th style="width:22%">Opportunity</th><th>In customer's control?</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<div class="two">
+<section class="card" aria-labelledby="h-alt">
+  <h2 id="h-alt">Who they turn to instead</h2>
+  <p class="mute small">Core reviews that name what the customer used or will use instead of the app.</p>
+  <div class="wrap"><table id="alt"><thead><tr><th>Alternative</th><th>Reviews</th><th>Top category</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="card" aria-labelledby="h-cat">
+  <h2 id="h-cat">By service category</h2>
+  <p class="mute small">Share of each category's reviews whose author says they are stopping.</p>
+  <div class="wrap"><table id="cat"><thead><tr><th>Category</th><th>Reviews</th><th style="width:40%">Stopping</th></tr></thead><tbody></tbody></table></div>
+</section>
 </div>
 
-<div class="card">
-<h2>Themes in core-service Play Store reviews</h2>
-<p class="legend"><span><i class="dot" style="background:var(--acc)"></i>Raw share of detailed reviews</span><span><i class="dot" style="background:var(--acc2)"></i>Reweighted for negativity bias</span></p>
-<div class="wrap"><table id="themes"><thead><tr><th>Theme</th><th>Reviews</th><th>Raw</th><th>Reweighted</th><th style="width:34%">Share</th></tr></thead><tbody></tbody></table></div>
-<p class="mute" style="margin-top:10px">Select a row to read the reviews behind it.</p>
-</div>
+<section class="card" aria-labelledby="h-check">
+  <h2 id="h-check">Checking the engine</h2>
+  <p class="mute small">The AI coding and the keyword rules were run on the same reviews. Where they disagree, one of them is wrong; the table shows how often.</p>
+  <div class="wrap"><table id="check"><thead><tr><th>Check</th><th>Result</th><th>What it means</th></tr></thead><tbody></tbody></table></div>
+</section>
 
-<div class="card">
-<h2>Read the evidence</h2>
-<div class="filters">
-<select id="fTheme" aria-label="Theme"></select><select id="fCat" aria-label="Category"></select>
-<select id="fStar" aria-label="Stars"><option value="">Any rating</option><option value="low">1 to 2 stars</option><option value="mid">3 stars</option><option value="high">4 to 5 stars</option></select>
-<select id="fSrc" aria-label="Source"><option>Play Store</option><option>Complaint site</option></select>
-<select id="fScope" aria-label="Scope"><option>Core service</option><option>InstaHelp (excluded)</option><option>Native product (excluded)</option></select>
-</div>
-<p class="mute" id="count"></p><div id="list"></div>
-</div>
+<section class="card" aria-labelledby="h-ev">
+  <h2 id="h-ev">Read the evidence</h2>
+  <div class="filters">
+    <select id="fTheme" aria-label="Theme"></select><select id="fCat" aria-label="Category"></select><select id="fAlt" aria-label="Alternative"></select>
+    <select id="fInt" aria-label="Intent"><option value="">Any intent</option><option value="stopping">Stopping</option><option value="continuing">Continuing</option><option value="unclear">Unclear</option></select>
+    <select id="fScope" aria-label="Scope"><option value="core">Core services</option><option value="instahelp">InstaHelp (excluded)</option><option value="native">Native products (excluded)</option></select>
+  </div>
+  <p class="small mute" id="count"></p><div id="list"></div>
+</section>
 
-<div class="card">
-<h2>Try the classifier</h2>
-<p class="mute">Paste any review or complaint about a home service. The same rules used above run in your browser.</p>
-<textarea id="try" placeholder="Example: Booked an electrician for one switch. Paid the visiting charge and he said it needs a new board. Next time I will just call the society electrician."></textarea>
-<p style="margin-top:8px"><button id="go" type="button">Classify</button></p>
-<div id="tryOut"></div>
-</div>
-
-<div class="card">
-<h2>Known limits of version 1</h2>
-<ul>
-<li><b>Silent non-returners are missing.</b> Customers who were satisfied and simply never came back do not write reviews. A second source is needed for them.</li>
-<li><b>Rules, not a language model yet.</b> About half of core reviews match no theme. The next version adds model-based coding and reports agreement against a hand-labelled set.</li>
-<li><b>Reweighting only fixes review length bias.</b> People who review at all are still not typical customers.</li>
-<li><b>English only, one app store, about three months.</b></li>
-<li><b>The complaint site is all negative by nature.</b> It is shown for comparison and left out of the theme shares.</li>
-</ul>
-</div>
+<section class="card" aria-labelledby="h-lim">
+  <h2 id="h-lim">Limits</h2>
+  <ul class="lim">
+    <li><b>Silent customers are missing.</b> People who were satisfied and simply never came back rarely write reviews. "Who they turn to instead" is the closest signal here.</li>
+    <li><b>Reviewers are not typical customers.</b> Reweighting fixes the star mix of long reviews, not who chooses to review.</li>
+    <li><b>"Stopping" is what reviewers say,</b> not observed behaviour.</li>
+    <li><b>One store, English only, about three months.</b></li>
+  </ul>
+</section>
 </main>
-<script src="rules.js"></script>
+
 <script>
-const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let DATA=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const API="https://fix-or-call.vercel.app/api/engine";
+const CONTROL={"Support and refunds":"No (operations)","Slots, cancellations, no-shows":"No (supply)","Visit fee and small-job cost":"Partly (pricing is out of scope; clarity is not)","Diagnosis and estimate doubt":"Yes (information before booking)","Local alternative named":"Yes (being the first place they think of)","Price level":"No (pricing ruled out)","Long-time user who stopped":"Mixed","Same professional wanted":"Partly (customer-side choice)","Professional skill or quality":"No (supply)","Reminder or service history":"Yes (customer-side)","Habit and convenience (positive)":"Yes (what returners value)","Trust and safety":"Partly","App or payment problem":"Yes (product)"};
+let D=[],CORE=[],W=0;
+const pct=x=>(100*x).toFixed(1)+"%";
 function opt(sel,label,vals){sel.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');}
-function renderThemes(){
-  const core=DATA.filter(r=>r.sc==="Core service"&&r.src==="Play Store");const W=core.reduce((a,r)=>a+r.w,0);
-  const rows=Object.keys(RULES.theme).map(k=>{const m=core.filter(r=>r.th.includes(k));return{k,n:m.length,raw:100*m.length/core.length,rw:100*m.reduce((a,r)=>a+r.w,0)/W};}).sort((a,b)=>b.rw-a.rw);
-  const none=core.filter(r=>!r.th.length).length;const max=Math.max(...rows.map(r=>Math.max(r.raw,r.rw)));
-  $("themes").querySelector("tbody").innerHTML=rows.map(r=>'<tr class="pick" data-k="'+esc(r.k)+'"><td>'+esc(r.k)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.raw.toFixed(1)+'%</td><td class="n">'+r.rw.toFixed(1)+'%</td><td><div class="bar" style="width:'+(100*r.raw/max)+'%"></div><div class="bar r" style="width:'+(100*r.rw/max)+'%"></div></td></tr>').join('')+'<tr><td class="mute">No theme matched</td><td class="n">'+none+'</td><td class="n">'+(100*none/core.length).toFixed(1)+'%</td><td></td><td></td></tr>';
-  document.querySelectorAll("tr.pick").forEach(tr=>tr.onclick=()=>{$("fTheme").value=tr.dataset.k;$("fScope").value="Core service";renderList();$("list").scrollIntoView({behavior:"smooth",block:"start"});});
+function render(){
+  const ai=D.filter(r=>r.a);CORE=ai.filter(r=>r.a.s==="core");W=CORE.reduce((s,r)=>s+r.w,0);
+  const stopAll=CORE.filter(r=>r.a.in==="stopping").length;
+  const ds=D.map(r=>r.d).filter(Boolean).sort();
+  $("tiles").innerHTML=[["6,000","reviews collected"],[D.length.toLocaleString(),"detailed reviews coded"],[CORE.length.toLocaleString(),"about core services"],[(ai.length-CORE.length).toLocaleString(),"excluded (InstaHelp, Native)"],[pct(stopAll/CORE.length),"of core reviewers say they are stopping"]].map(t=>'<div class="tile"><b>'+t[0]+'</b><span class="small mute">'+t[1]+'</span></div>').join('');
+  $("runinfo").textContent="Reviews dated "+ds[0]+" to "+ds[ds.length-1]+". Coded with Claude Haiku 5.5 on 5 Dec 2026.";
+  // opportunity
+  const themes={};CORE.forEach(r=>r.a.t.forEach(t=>{(themes[t]=themes[t]||[]).push(r);}));
+  const rows=Object.keys(themes).map(t=>{const m=themes[t];const share=m.reduce((s,r)=>s+r.w,0)/W;const stop=m.filter(r=>r.a.in==="stopping").length/m.length;return{t,n:m.length,share,stop,opp:share*stop};}).sort((a,b)=>b.opp-a.opp);
+  const mx=Math.max(...rows.map(r=>r.opp));
+  $("opp").querySelector("tbody").innerHTML=rows.map(r=>'<tr class="pick" data-t="'+esc(r.t)+'"><td>'+esc(r.t)+'</td><td class="n">'+r.n+'</td><td class="n">'+pct(r.share)+'</td><td class="n">'+pct(r.stop)+'</td><td><div class="meter stop"><i style="width:'+(100*r.opp/mx)+'%"></i></div></td><td class="small">'+esc(CONTROL[r.t]||"")+'</td></tr>').join('');
+  document.querySelectorAll("#opp tr.pick").forEach(tr=>tr.onclick=()=>{$("fTheme").value=tr.dataset.t;$("fScope").value="core";list();$("h-ev").scrollIntoView({behavior:"smooth"});});
+  // alternatives
+  const alt={};CORE.filter(r=>r.a.al&&r.a.al!=="none").forEach(r=>{(alt[r.a.al]=alt[r.a.al]||[]).push(r);});
+  $("alt").querySelector("tbody").innerHTML=Object.keys(alt).sort((a,b)=>alt[b].length-alt[a].length).map(k=>{const c={};alt[k].forEach(r=>c[r.a.c]=(c[r.a.c]||0)+1);const top=Object.keys(c).filter(x=>x!=="Unclear").sort((a,b)=>c[b]-c[a])[0]||"Unclear";return '<tr><td>'+esc(k)+'</td><td class="n">'+alt[k].length+'</td><td>'+esc(top)+'</td></tr>';}).join('')||'<tr><td colspan="3" class="mute">None named.</td></tr>';
+  // categories
+  const cat={};CORE.forEach(r=>{(cat[r.a.c]=cat[r.a.c]||[]).push(r);});
+  $("cat").querySelector("tbody").innerHTML=Object.keys(cat).filter(k=>k!=="Unclear"&&cat[k].length>=10).sort((a,b)=>cat[b].length-cat[a].length).map(k=>{const s=cat[k].filter(r=>r.a.in==="stopping").length/cat[k].length;return '<tr><td>'+esc(k)+'</td><td class="n">'+cat[k].length+'</td><td><div style="display:flex;gap:8px;align-items:center"><div class="meter stop" style="flex:1"><i style="width:'+(100*s)+'%"></i></div><span class="small" style="min-width:44px;text-align:right">'+pct(s)+'</span></div></td></tr>';}).join('');
+  // checks
+  const scopeAgree=ai.filter(r=>(r.sc==="Core service")===(r.a.s==="core")).length/ai.length;
+  const ruleTagged=CORE.filter(r=>r.th.length).length/CORE.length, aiTagged=CORE.filter(r=>r.a.t.length).length/CORE.length;
+  let both=0,agree=0;CORE.forEach(r=>{if(r.th.length&&r.a.t.length){both++;if(r.th.some(t=>r.a.t.includes(t)))agree++;}});
+  $("check").querySelector("tbody").innerHTML=[
+    ["Scope agreement (core vs excluded)",pct(scopeAgree),"How often rules and AI agree a review is about a core service"],
+    ["Reviews given at least one theme",pct(ruleTagged)+" rules, "+pct(aiTagged)+" AI","AI codes far more of the reviews the keyword rules missed"],
+    ["Theme overlap where both coded",pct(both?agree/both:0)+" of "+both,"At least one shared theme between rules and AI"],
+  ].map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="small mute">'+r[2]+'</td></tr>').join('');
+  // filters
+  opt($("fTheme"),"Any theme",Object.keys(themes).sort());opt($("fCat"),"Any category",Object.keys(cat).sort());opt($("fAlt"),"Any alternative",Object.keys(alt).sort());
+  ["fTheme","fCat","fAlt","fInt","fScope"].forEach(i=>$(i).onchange=list);list();
 }
-function renderList(){
-  const th=$("fTheme").value,c=$("fCat").value,s=$("fStar").value,sc=$("fScope").value,src=$("fSrc").value;
-  const m=DATA.filter(r=>r.sc===sc&&r.src===src&&(src!=="Play Store"||!s||true)&&(!th||r.th.includes(th))&&(!c||r.c.includes(c))&&(!s||(s==="low"?r.s<=2:s==="mid"?r.s===3:r.s>=4)));
+function list(){
+  const th=$("fTheme").value,c=$("fCat").value,al=$("fAlt").value,it=$("fInt").value,sc=$("fScope").value;
+  const m=D.filter(r=>r.a&&r.a.s===sc&&(!th||r.a.t.includes(th))&&(!c||r.a.c===c)&&(!al||r.a.al===al)&&(!it||r.a.in===it));
   $("count").textContent=m.length+" reviews match. Showing the first "+Math.min(40,m.length)+".";
-  $("list").innerHTML=m.slice(0,40).map(r=>'<div class="rev"><b>'+(r.src==="Play Store"?"★".repeat(r.s):"Complaint")+'</b> <span class="mute">'+(r.d?r.d+' · ':'')+r.id+'</span><div>'+esc(r.t)+(r.t.length>=320?"…":"")+'</div>'+r.c.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+r.th.map(x=>'<span class="tag th">'+esc(x)+'</span>').join('')+'</div>').join('');
+  $("list").innerHTML=m.slice(0,40).map(r=>'<div class="rev"><b>'+"★".repeat(r.s)+'</b> <span class="small mute">'+esc(r.d)+' · '+esc(r.id)+'</span><div>'+esc(r.t)+(r.t.length>=320?"…":"")+'</div><span class="tag">'+esc(r.a.c)+'</span>'+r.a.t.map(t=>'<span class="tag th">'+esc(t)+'</span>').join('')+(r.a.al&&r.a.al!=="none"?'<span class="tag">Instead: '+esc(r.a.al)+'</span>':'')+'<span class="tag '+(r.a.in==="stopping"?"stop":r.a.in==="continuing"?"ok":"")+'">'+esc(r.a.in)+'</span></div>').join('');
 }
-$("go").onclick=()=>{const t=$("try").value.trim();if(!t){$("tryOut").innerHTML='<p class="mute">Paste some text first.</p>';return;}const c=classify(t);
-  $("tryOut").innerHTML='<p style="margin-top:10px"><span class="tag '+(c.scope==="Core service"?"":"x")+'">'+esc(c.scope)+'</span>'+(c.categories.length?c.categories.map(x=>'<span class="tag">'+esc(x)+'</span>').join(''):'<span class="tag">No category detected</span>')+(c.themes.length?c.themes.map(x=>'<span class="tag th">'+esc(x)+'</span>').join(''):'<span class="tag">No theme matched</span>')+'</p>';};
-fetch("data.json").then(r=>r.json()).then(d0=>{DATA=d0;const d=d0.filter(r=>r.src==="Play Store");const cs=d0.length-d.length;
-  const core=d.filter(r=>r.sc==="Core service").length,ih=d.filter(r=>r.sc.startsWith("InstaHelp")).length,nat=d.filter(r=>r.sc.startsWith("Native")).length;const ds=d.map(r=>r.d).sort();
-  $("stats").innerHTML=[["6,000","reviews collected"],[d.length.toLocaleString(),"detailed reviews (12+ words)"],[core.toLocaleString(),"about core services"],[ih+nat,"excluded (InstaHelp, Native)"],[cs,"complaint titles (second source)"],[ds[0]+" to "+ds[ds.length-1],"date range"]].map(x=>'<div class="stat"><b style="font-size:'+(x[0].length>12?15:22)+'px">'+x[0]+'</b><span class="mute">'+x[1]+'</span></div>').join('');
-  opt($("fTheme"),"Any theme",Object.keys(RULES.theme));opt($("fCat"),"Any category",Object.keys(RULES.category));
-  ["fTheme","fCat","fStar","fScope","fSrc"].forEach(i=>$(i).onchange=renderList);renderThemes();renderList();
-}).catch(()=>{$("stats").innerHTML='<div class="stat">Could not load the review data.</div>';});
+// ask
+const SAMPLES=["Why do repair customers stop using the app?","What do customers who keep using it value?","Who do people turn to instead, and for what?","Is there evidence customers want reminders?"];
+SAMPLES.forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent=s;b.onclick=()=>{$("q").value=s;ask();};$("asks").appendChild(b);});
+function evidenceFor(q){
+  const words=q.toLowerCase().match(/[a-z]{4,}/g)||[];
+  const counts={};CORE.forEach(r=>r.a.t.forEach(t=>counts[t]=(counts[t]||0)+1));
+  const stop={};CORE.forEach(r=>{if(r.a.in==="stopping")r.a.t.forEach(t=>stop[t]=(stop[t]||0)+1);});
+  const alt={};CORE.forEach(r=>{if(r.a.al!=="none")alt[r.a.al]=(alt[r.a.al]||0)+1;});
+  const scored=CORE.map(r=>{const txt=(r.t+" "+r.a.t.join(" ")+" "+r.a.c+" "+r.a.al+" "+r.a.in).toLowerCase();return [words.reduce((s,w)=>s+(txt.includes(w)?1:0),0),r];}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,30).map(x=>x[1]);
+  return "Core-service reviews coded: "+CORE.length+"\nTheme counts (reviews; of which stopping): "+Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(t=>t+" "+counts[t]+"; "+(stop[t]||0)).join(" | ")+"\nAlternatives named: "+JSON.stringify(alt)+"\nExcerpts:\n"+scored.map(r=>"["+r.id+", "+r.s+" stars, "+r.a.c+", "+r.a.in+"] "+r.t.slice(0,260)).join("\n");
+}
+async function ask(){
+  const q=$("q").value.trim();if(!q)return;$("askBtn").disabled=true;$("askStatus").textContent="Reading the evidence...";$("answer").hidden=true;
+  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mode:"ask",question:q,evidence:evidenceFor(q)})});
+    const j=await r.json();if(!r.ok)throw new Error(r.status===429?"Too many questions just now. Try again in a few minutes.":"The engine could not answer right now.");
+    $("answer").textContent=j.answer||"No answer.";$("answer").hidden=false;$("askStatus").textContent="";
+  }catch(e){$("askStatus").textContent=e.message||"Something went wrong.";}
+  $("askBtn").disabled=false;
+}
+$("askBtn").onclick=ask;
+fetch("data.json").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
 </script>
 </body>
 </html>
