@@ -197,7 +197,7 @@ async function ask(){
   $("askBtn").disabled=false;
 }
 $("askBtn").onclick=ask;
-fetch("data.json").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
+fetch("data.json?v=20261205").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
 </script>
 </body>
 </html>

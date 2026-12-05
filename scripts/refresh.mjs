@@ -7,6 +7,7 @@ const { classify } = require("../rules.js");
 const API = "https://fix-or-call.vercel.app/api/engine";
 
 const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
+// Bump the ?v= tag in index.html after a refresh so browsers fetch the new data.
 const seen = new Set(data.map((r) => r.id));
 
 let fresh = [], token = null;
