@@ -74,7 +74,23 @@ Return only a JSON array, no prose. Do not invent details not in the text.</pre>
 <p>Reading: the AI codes twice as many reviews as the rules, and where both code a review they mostly agree. The rules stay as a transparent cross-check.</p>
 
 <h2 id="golden">3. Golden set: hand labels against the engine</h2>
-<div class="note"><p><b>To complete.</b> 20 reviews were sampled across themes for hand labelling (<code>Golden_Set_20_Reviews.xlsx</code>). The author labels each with one theme without seeing the engine's codes; agreement and every disagreement are then reported here.</p></div>
+<p>20 reviews were sampled across themes. The author read each one and picked the single best theme without seeing the engine's codes. A review counts as agreed when the author's theme is among the engine's (up to three) themes.</p>
+<div class="wrap"><table>
+<tr><th>Coder</th><th>Agrees with author</th></tr>
+<tr><td>AI coding (Claude Haiku)</td><td class="n">14 of 20 (70%)</td></tr>
+<tr><td>Keyword rules</td><td class="n">11 of 20 (55%)</td></tr>
+</table></div>
+<p>The six AI disagreements, and what they mean:</p>
+<div class="wrap"><table>
+<tr><th>Review</th><th>Author</th><th>AI</th><th>Reading</th></tr>
+<tr><td>8fdfd919</td><td>Reminder or service history</td><td>Slots, cancellations, no-shows</td><td>AI missed a "nobody comes back for regular maintenance" complaint.</td></tr>
+<tr><td>5a42bbfe</td><td>Long-time user who stopped</td><td>Visit fee and small-job cost</td><td>AI saw the cost line, missed "used it for years, now declined".</td></tr>
+<tr><td>2eae5ed3</td><td>Habit and convenience (positive)</td><td>Professional skill or quality</td><td>AI tagged a positive review with a quality theme.</td></tr>
+<tr><td>170b4652</td><td>None of these (forced tipping)</td><td>Long-time user who stopped</td><td>No theme fits; AI forced one.</td></tr>
+<tr><td>40b0f17b</td><td>Price level</td><td>Visit fee; Diagnosis doubt</td><td>Price vs estimate overlap.</td></tr>
+<tr><td>6c997eb7</td><td>Visit fee and small-job cost</td><td>Price level; Diagnosis doubt</td><td>Same overlap, other direction.</td></tr>
+</table></div>
+<p><b>What this changes.</b> The two rarest themes in the results, <i>Long-time user who stopped</i> (11) and <i>Reminder or service history</i> (1), are probably undercounted: the AI missed both of the golden-set reviews that carried them. Treat their small counts as a floor, not evidence that they do not matter. Price, visit fee and estimate doubt blur into each other, so the deck reads them together as one cost-and-trust cluster. Next step: add one line per rare theme to the coding prompt with an example, then re-run the golden set.</p>
 
 <h2 id="corrections">4. Where AI output was rejected or corrected</h2>
 <div class="wrap"><table>
