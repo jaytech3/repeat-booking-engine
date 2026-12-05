@@ -60,7 +60,7 @@ ul.lim{margin:0;padding-left:20px}ul.lim li{margin-bottom:6px}
 <header style="display:flex;flex-direction:column;gap:10px">
   <span class="eyebrow">Discovery engine</span>
   <h1>Why Urban Company customers do or do not book again</h1>
-  <p class="lead">Public Play Store reviews and Reddit threads, coded by AI against a fixed schema, cross-checked with transparent rules, corrected for negativity bias, and turned into opportunity areas you can question.</p>
+  <p class="lead">Public Play Store and App Store reviews and Reddit threads, coded by AI against a fixed schema, cross-checked with transparent rules, corrected for negativity bias, and turned into opportunity areas you can question.</p>
   <div class="tiles" id="tiles"></div>
 </header>
 
@@ -107,10 +107,23 @@ ul.lim{margin:0;padding-left:20px}ul.lim li{margin-bottom:6px}
 
 <section class="card" aria-labelledby="h-rd">
   <h2 id="h-rd">What Reddit adds</h2>
-  <p class="mute small">Three public Reddit threads (Nov to Dec 2026), every post and comment coded with the same AI schema. Small and not representative, so kept out of the shares above. It shows what app reviews do not: how people talk to each other after a bad visit.</p>
+  <p class="mute small">50 public Reddit threads from city and advice subreddits, about Urban Company and about finding a plumber, electrician, carpenter, AC or pest person without it. Every post and comment is coded with the same AI schema. Not representative, so kept out of the shares above. It shows what app reviews do not: how people find help outside the app, and what they say to each other after a bad visit.</p>
   <div class="tiles" id="rdTiles"></div>
   <div class="wrap"><table id="rdTh"><thead><tr><th>Theme</th><th>Comments</th><th>Share of relevant</th></tr></thead><tbody></tbody></table></div>
   <p class="small"><b>Read it yourself</b></p><div id="rdList"></div>
+</section>
+
+<section class="card" aria-labelledby="h-as">
+  <h2 id="h-as">App Store check</h2>
+  <p class="mute small">Recent public App Store reviews (India) coded with the same schema, to check that the Play Store picture is not a one-store artefact.</p>
+  <div class="tiles" id="asTiles"></div>
+  <div class="wrap"><table id="asTh"><thead><tr><th>Theme</th><th>App Store share</th><th>Play Store share</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card" aria-labelledby="h-sv">
+  <h2 id="h-sv">Short survey</h2>
+  <p class="mute small">A 3-minute form shared with friends and contacts. Only 9 usable answers, so read these as quotes, not numbers. Names are not shown.</p>
+  <div class="tiles" id="svTiles"></div><div id="svList"></div>
 </section>
 
 <section class="card" aria-labelledby="h-check">
@@ -216,8 +229,24 @@ function renderReddit(R){
   const pick=R.filter(r=>r.a.in==="stopping"||r.kind==="post"||r.a.t.includes("Support and refunds")).slice(0,12);
   $("rdList").innerHTML=pick.map(r=>'<div class="rev"><span class="small mute">r/'+esc(r.sub)+' · '+esc(r.d)+' · <a href="'+esc(r.link)+'" target="_blank" rel="noopener">open on Reddit</a></span><div>'+esc(r.t)+(r.t.length>=590?"…":"")+'</div><span class="tag">'+esc(r.a.c)+'</span>'+r.a.t.map(t=>'<span class="tag th">'+esc(t)+'</span>').join('')+'<span class="tag '+(r.a.in==="stopping"?"stop":r.a.in==="continuing"?"ok":"")+'">'+esc(r.a.in)+'</span></div>').join('');
 }
-fetch("reddit.json?v=20261205b").then(r=>r.json()).then(renderReddit).catch(()=>{$("rdTiles").innerHTML='<div class="tile">Could not load Reddit data.</div>';});
-fetch("data.json?v=20261205").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
+fetch("reddit.json?v=20261205c").then(r=>r.json()).then(renderReddit).catch(()=>{$("rdTiles").innerHTML='<div class="tile">Could not load Reddit data.</div>';});
+
+let AS=null;
+function renderAS(){ if(!AS||!D.length) return;
+  const core=AS.rows.filter(r=>r.a.s==="core"); const pc=D.filter(r=>r.a&&r.a.s==="core");
+  const n1=AS.stars[1]||0, tot=Object.values(AS.stars).reduce((a,b)=>a+b,0);
+  $("asTiles").innerHTML=[[tot,"reviews collected ("+AS.from+" to "+AS.to+")"],[AS.rows.length,"detailed reviews coded"],[core.length,"about core services"],[pct(core.filter(r=>r.a.in==="stopping").length/core.length),"of core reviewers say they are stopping"]].map(t=>'<div class="tile"><b>'+t[0]+'</b><span class="small mute">'+t[1]+'</span></div>').join('');
+  const c1={},c2={};core.forEach(r=>r.a.t.forEach(t=>c1[t]=(c1[t]||0)+1));pc.forEach(r=>r.a.t.forEach(t=>c2[t]=(c2[t]||0)+1));
+  $("asTh").querySelector("tbody").innerHTML=Object.keys(c1).sort((a,b)=>c1[b]-c1[a]).slice(0,8).map(k=>'<tr><td>'+esc(k)+'</td><td class="n">'+pct(c1[k]/core.length)+'</td><td class="n">'+pct((c2[k]||0)/pc.length)+'</td></tr>').join('');
+}
+fetch("appstore.json?v=20261205c").then(r=>r.json()).then(d=>{AS=d;renderAS();}).catch(()=>{});
+fetch("survey.json?v=20261205c").then(r=>r.json()).then(S=>{
+  const users=S.filter(s=>s.last&&s.last!=="I have never used it"); const local=users.filter(s=>/Local person|Society|neighbours|Another app/.test(s.whom||""));
+  const no=users.filter(s=>s.rebook90==="No");
+  $("svTiles").innerHTML=[[S.length,"usable answers"],[users.length,"have booked Urban Company"],[local.length+" of "+users.length,"also went to someone else for later needs"],[no.length+" of "+users.length,"did not book again within 3 months"]].map(t=>'<div class="tile"><b>'+t[0]+'</b><span class="small mute">'+t[1]+'</span></div>').join('');
+  $("svList").innerHTML=users.map(s=>'<div class="rev"><span class="small mute">'+esc(s.city)+' · '+esc(s.tenure)+' · '+esc(s.count||"?")+' bookings · first: '+esc(s.first)+'</span><div>Later needs went to: '+esc((s.whom||"not said").replace(/;/g,", "))+(s.lastNotUC?'<br>Last time without the app: “'+esc(s.lastNotUC)+'”':'')+(s.moreOften?'<br>Would open the app more if: “'+esc(s.moreOften)+'”':'')+'</div></div>').join('');
+}).catch(()=>{});
+fetch("data.json?v=20261205").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();renderAS();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
 </script>
 </body>
 </html>
