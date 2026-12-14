@@ -246,7 +246,7 @@ fetch("survey.json?v=20261205c").then(r=>r.json()).then(S=>{
   $("svTiles").innerHTML=[[S.length,"usable answers"],[users.length,"have booked Urban Company"],[local.length+" of "+users.length,"also went to someone else for later needs"],[no.length+" of "+users.length,"did not book again within 3 months"]].map(t=>'<div class="tile"><b>'+t[0]+'</b><span class="small mute">'+t[1]+'</span></div>').join('');
   $("svList").innerHTML=users.map(s=>'<div class="rev"><span class="small mute">'+esc(s.city)+' · '+esc(s.tenure)+' · '+esc(s.count||"?")+' bookings · first: '+esc(s.first)+'</span><div>Later needs went to: '+esc((s.whom||"not said").replace(/;/g,", "))+(s.lastNotUC?'<br>Last time without the app: “'+esc(s.lastNotUC)+'”':'')+(s.moreOften?'<br>Would open the app more if: “'+esc(s.moreOften)+'”':'')+'</div></div>').join('');
 }).catch(()=>{});
-fetch("data.json?v=20261207").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();renderAS();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
+fetch("data.json?v=20261214").then(r=>r.json()).then(d=>{D=d.filter(r=>r.src==="Play Store");render();renderAS();}).catch(()=>{$("tiles").innerHTML='<div class="tile">Could not load the data.</div>';});
 </script>
 </body>
 </html>
